@@ -32,6 +32,10 @@ case "$RID" in
     if [ -n "$(find "$DIR" -maxdepth 1 \( -name '*.so' -o -name '*.dylib' \) -print -quit)" ]; then
       fail "Linux/macOS native files found in Windows artifact"
     fi
+    if [ -f "$DIR/PCL.Launcher.exe" ]; then
+      echo "[artifact] $RID single-file OK ($DIR)"
+      exit 0
+    fi
     for name in "${win_native[@]}"; do
       [ -e "$DIR/$name" ] || fail "missing Windows native library: $name"
     done

@@ -109,9 +109,12 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
-          $source = Join-Path (Join-Path "dist" $env:RID) "*"
-          $destination = Join-Path "dist" "$env:ASSET_NAME.zip"
-          Compress-Archive -Path $source -DestinationPath $destination -Force
+          $source = Join-Path (Join-Path "dist" $env:RID) "PCL.Launcher.exe"
+          if (-not (Test-Path -LiteralPath $source)) {
+            throw "Single-file publish output not found: $source"
+          }
+          $destination = Join-Path "dist" ("PCL2_CE_{0}_x64.exe" -f $env:CONFIGURATION)
+          Copy-Item -LiteralPath $source -Destination $destination -Force
 
       - name: Package Linux
         if: runner.os == 'Linux'
@@ -137,9 +140,5 @@ jobs:
         with:
           name: PCL2_CE_${{ inputs.configuration }}_${{ inputs.target }}
           path: |
-            dist/*.zip
-            dist/*.dmg
-            dist/*.AppImage
-            dist/*.deb
-            dist/*.rpm
+            dist/*.exe
           if-no-files-found: error
