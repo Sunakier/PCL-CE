@@ -19,11 +19,18 @@ public sealed record RegionSignals(
 
 public sealed record RegionAssessment(RegionClassification Classification, string Reason)
 {
-    public bool IsRestricted => false;
+    public bool IsRestricted => RegionPolicy.EnforceRestrictions
+        && Classification == RegionClassification.Mainland;
 }
 
 public static class RegionPolicy
 {
+    /// <summary>
+    /// 是否启用地区限制。默认关闭，以便默认移除地区限制。
+    /// 宿主可以在启动阶段显式设为 <see langword="true" /> 以恢复限制。
+    /// </summary>
+    public static bool EnforceRestrictions { get; set; } = false;
+
     private static readonly HashSet<string> _ChinaTimeZones =
     [
         with(StringComparer.OrdinalIgnoreCase),
@@ -36,7 +43,7 @@ public static class RegionPolicy
     {
         ArgumentNullException.ThrowIfNull(signals);
 
-        // 仅在“时区为中国大陆”且“设备地区为中国大陆”时启用限制。
+        // 启用地区限制后，仅在“时区为中国大陆”且“设备地区为中国大陆”时命中限制。
         // 设备地区取系统“国家或地区”设置，而不是 OOBE 时写入的设备安装地区。
         // 任一项无法确认或不为中国大陆，均不限制。
         var chinaTimeZone = signals is { TimeZoneAvailable: true, TimeZoneId: not null }

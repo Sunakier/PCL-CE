@@ -7,11 +7,29 @@ namespace PCL.Test;
 public class RegionPolicyTest
 {
     [TestMethod]
-    public void ChinaTimeZoneAndChinaRegionRestrict()
+    public void ChinaTimeZoneAndChinaRegionDoesNotRestrictByDefault()
     {
+        RegionPolicy.EnforceRestrictions = false;
         var result = RegionPolicy.Evaluate(Signals("CN", "China Standard Time"));
         Assert.AreEqual(RegionClassification.Mainland, result.Classification);
-        Assert.IsTrue(result.IsRestricted);
+        Assert.IsFalse(result.IsRestricted);
+    }
+
+    [TestMethod]
+    public void ChinaTimeZoneAndChinaRegionRestrictsWhenEnabled()
+    {
+        var previous = RegionPolicy.EnforceRestrictions;
+        try
+        {
+            RegionPolicy.EnforceRestrictions = true;
+            var result = RegionPolicy.Evaluate(Signals("CN", "China Standard Time"));
+            Assert.AreEqual(RegionClassification.Mainland, result.Classification);
+            Assert.IsTrue(result.IsRestricted);
+        }
+        finally
+        {
+            RegionPolicy.EnforceRestrictions = previous;
+        }
     }
 
     [TestMethod]
