@@ -13,9 +13,12 @@ public class EnvironmentInteropGenerator : IIncrementalGenerator
     [
         "PCL_MS_CLIENT_ID",
         "PCL_CURSEFORGE_API_KEY",
+        "PCL_SENTRY_DSN",
+        "PCL_TELEMETRY_KEY",
         "PCL_NAID_CLIENT_ID",
         "PCL_NAID_CLIENT_SECRET",
         "PCL_LINK_SERVER_ROOT",
+        "PCL_LOBBY_DEFAULT_SECRET",
         "PCL_GITHUB_SHA"
     ];
 
