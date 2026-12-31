@@ -21,10 +21,14 @@ namespace PCL.Core.App.Essentials;
 [LifecycleService(LifecycleState.Running)]
 public sealed partial class TelemetryService
 {
-    public static bool IsBuildUntrusted { get; private set; }
+    private static readonly bool TelemetryEnabled = false;
+
+    public static bool IsBuildUntrusted { get; private set; } = true;
 
     private static void _InitSentry()
     {
+        if (!TelemetryEnabled) return;
+
         Context.Info("开始初始化 Sentry SDK");
         var dsn = EnvironmentInterop.GetSecret("SENTRY_DSN");
         if (dsn is null)
@@ -84,6 +88,8 @@ public sealed partial class TelemetryService
     // 错误上报
     public static void ReportException(Exception ex, string plain, LogLevel level)
     {
+        if (!TelemetryEnabled) return;
+
         // Building the event parses the whole stack trace, which is wasted work while telemetry is
         // off.
         if (!SentrySdk.IsEnabled) return;
@@ -118,6 +124,8 @@ public sealed partial class TelemetryService
     // 设备环境上报
     private static void _ReportDeviceEnvironment(TelemetryDeviceEnvironment content)
     {
+        if (!TelemetryEnabled) return;
+
         Context.Info("正在上报设备环境调查数据");
 
         SentrySdk.ConfigureScope(scope => { scope.Contexts["Telemetry"] = content; });
@@ -136,7 +144,7 @@ public sealed partial class TelemetryService
     [LifecycleStart]
     private static async Task _StartAsync()
     {
-        if (!Config.System.Telemetry) return;
+        if (!TelemetryEnabled || !Config.System.Telemetry) return;
         if (!await BuildProvenance.IsTrustedAsync().ConfigureAwait(false))
         {
             IsBuildUntrusted = true;
@@ -177,7 +185,7 @@ public sealed partial class TelemetryService
     [LifecycleStop]
     private static void _StopAsync()
     {
-        SentrySdk.Close();
+        if (TelemetryEnabled) SentrySdk.Close();
     }
 
     // 用来细分过滤 SocketException 的过滤器，我觉得应该除了遥测服务之外没有其他东西会用到这破玩意儿

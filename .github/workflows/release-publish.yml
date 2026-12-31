@@ -73,14 +73,6 @@ jobs:
             runner: ubuntu-24.04-arm
             rid: linux-arm64
             platform: ARM64
-          - target: macos_ARM64
-            runner: macos-latest
-            rid: osx-arm64
-            platform: ARM64
-          - target: macos_x64
-            runner: macos-latest
-            rid: osx-x64
-            platform: x64
 
     uses: ./.github/workflows/reusable-build.yml
     with:
@@ -91,7 +83,6 @@ jobs:
       runner: ${{ matrix.runner }}
       version: ${{ inputs.version }}
       include_secrets: true
-      include_apple_signing: true
     secrets: inherit
 
   changelog:
@@ -149,9 +140,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          cat {linux,osx,win}-{arm64,x64}.sha256 > SHA256SUMS.launcher
-          rm -- {linux,osx,win}-{arm64,x64}.sha256
-          sha256sum *.zip *.dmg *.AppImage *.deb *.rpm > SHA256SUMS
+          cat {linux,win}-{arm64,x64}.sha256 > SHA256SUMS.launcher
+          rm -- {linux,win}-{arm64,x64}.sha256
+          sha256sum *.zip *.AppImage *.deb *.rpm > SHA256SUMS
 
       - name: Sign release archives and checksums
         uses: sigstore/gh-action-sigstore-python@790bc6befb9d733738f18d8f895854b453640ec9 # v3.5.0
@@ -160,7 +151,6 @@ jobs:
             release/SHA256SUMS
             release/SHA256SUMS.launcher
             release/*.zip
-            release/*.dmg
             release/*.AppImage
             release/*.deb
             release/*.rpm
@@ -185,19 +175,6 @@ jobs:
         uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
         with:
           tag_name: v${{ inputs.version }}
-
-      - name: Trigger MirrorChyanUploading
-        run: |
-          MRC_CHANNEL="stable"
-          if [ "${{ inputs.configuration }}" = "Beta" ]; then
-            MRC_CHANNEL="beta"
-          fi
-
-          for arch in x64 arm64; do
-            gh workflow run --repo $GITHUB_REPOSITORY mirrorchyan_uploading.yml -f channel=$MRC_CHANNEL -f arch=$arch
-          done
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Trigger MirrorChyanReleaseNote
         run: |

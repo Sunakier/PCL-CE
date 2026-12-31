@@ -19,7 +19,7 @@ internal static class BuildProvenance
     public const bool Enabled = true;
 
     // 如果你在做 PCL-CE fork 并且有自己的 Sentry，记得改掉这里的地址！
-    private const string ReleaseUrl = "https://github.com/PCL-Community/PCL-CE/releases/download/v";
+    private const string ReleaseUrl = "https://github.com/Sunakier/PCL-CE/releases/download/v";
     private static readonly TimeSpan _RequestTimeout = TimeSpan.FromSeconds(8);
 
     public static async Task<bool> IsTrustedAsync()
