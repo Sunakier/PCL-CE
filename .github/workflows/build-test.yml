@@ -53,3 +53,58 @@ jobs:
       version: 0.0.0-ci
       include_secrets: true
     secrets: inherit
+
+  release:
+    name: publish CI release
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Compute CI release version
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="$(jq -er '.version.base' PCL.Launcher/Resources/metadata.json)"
+          suffix="$(jq -er '.version.suffix' PCL.Launcher/Resources/metadata.json)"
+          tag="v${base}${suffix:+-$suffix}-ci.${{ github.run_number }}"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "name=Release ${tag#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Download Build Artifacts
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          pattern: PCL2_CE_CI_*
+          path: ./release
+          merge-multiple: true
+
+      - name: Generate checksums
+        working-directory: release
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          archives=(*.zip *.AppImage *.deb *.rpm)
+          [ "${#archives[@]}" -gt 0 ] || { echo "::error::No CI release archives found"; exit 1; }
+          sha256sum "${archives[@]}" > SHA256SUMS
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: ${{ steps.version.outputs.name }}
+          target_commitish: ${{ github.sha }}
+          generate_release_notes: true
+          draft: false
+          prerelease: true
+          make_latest: 'false'
+          fail_on_unmatched_files: true
+          files: release/*
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
