@@ -116,10 +116,8 @@ jobs:
           case "$RID" in
             win-*) host=PCL.Launcher.exe ;;
           esac
-          for file in "$host" PCL.Launcher.dll PCL.Launcher.Core.dll PCL.Core.dll; do
-            digest="$(sha256sum < "$directory/$file")"
-            printf '%s  %s/%s\n' "${digest%% *}" "$RID" "$file"
-          done > "dist/$RID.sha256"
+          digest="$(sha256sum < "$directory/$host")"
+          printf '%s  %s/%s\n' "${digest%% *}" "$RID" "$host" > "dist/$RID.sha256"
 
       - name: Upload the Build Artifact
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1

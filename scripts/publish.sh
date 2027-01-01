@@ -26,6 +26,7 @@ mkdir -p "$OUT"
 
 "$DOTNET" publish "$ROOT/PCL.Launcher/PCL.Launcher.csproj" \
   -c "$CONFIG" -r "$RID" -p:Platform="$PLATFORM" \
+  -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true \
   --no-self-contained -o "$OUT"
 
 find "$OUT" -name '*.pdb' -delete
