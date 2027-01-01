@@ -15,8 +15,6 @@ using PCL.Core.ViewModel;
 using PCL.Navigation;
 using PCL.Views.Pages.Launch;
 // ReSharper disable once RedundantUsingDirective
-using PCL.Core.IO.Net;
-// ReSharper disable once RedundantUsingDirective
 using PCL.Core.Minecraft.Profile;
 
 namespace PCL;
@@ -690,20 +688,7 @@ public partial class PageInstanceSetupViewModel : ViewModelBase, IRamDisplay
 
     public static bool CanCreateOtherProfile()
     {
-#if DEBUG || DEBUGCI
         return true;
-#else
-        try
-        {
-            return ProfileService.HasMicrosoftProfile
-                   || ProfileService.Profiles.Count > 0
-                   || !NetworkHelper.IsNetworkAvailable();
-        }
-        catch
-        {
-            return false;
-        }
-#endif
     }
 
     public async Task<bool> ApplyRendererAsync(int index)

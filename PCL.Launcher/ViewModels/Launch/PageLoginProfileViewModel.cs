@@ -70,7 +70,7 @@ public partial class PageLoginProfileViewModel : ViewModelBase
         {
             var isEmpty = Profiles.Count == 0;
             ShowSelectHint = !isEmpty && !States.Hint.LaunchWithProfile;
-            ShowMicrosoftHint = isEmpty;
+            ShowMicrosoftHint = isEmpty && !PageInstanceSetupViewModel.CanCreateOtherProfile();
             ShowCreateHint = isEmpty;
             if (isEmpty)
                 States.Hint.LaunchWithProfile = true;
